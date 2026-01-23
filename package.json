@@ -1,0 +1,64 @@
+{
+  "name": "@wattyenergie/mcp-server",
+  "version": "1.0.0",
+  "description": "Model Context Protocol (MCP) server voor WattyEnergie - Nederlandse AI-native energievergelijker. Bereken energiekosten, vergelijk contracten en krijg dynamische prijzen via Claude, ChatGPT en andere AI assistenten.",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "ai",
+    "energy",
+    "netherlands",
+    "energie",
+    "energievergelijker",
+    "claude",
+    "chatgpt",
+    "anthropic",
+    "openai",
+    "dutch",
+    "electricity",
+    "gas",
+    "solar",
+    "zonnepanelen"
+  ],
+  "homepage": "https://wattyenergie.nl",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wattyenergie/mcp-server.git"
+  },
+  "bugs": {
+    "url": "https://github.com/wattyenergie/mcp-server/issues"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "WattyEnergie",
+    "url": "https://wattyenergie.nl"
+  },
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "watty-mcp": "./bin/watty-mcp.js"
+  },
+  "files": [
+    "dist",
+    "bin",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "prepare": "npm run build",
+    "prepublishOnly": "npm run build",
+    "start": "node bin/watty-mcp.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.0.0",
+    "@types/node": "^20.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
