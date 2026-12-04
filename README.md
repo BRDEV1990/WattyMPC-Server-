@@ -38,9 +38,19 @@ De vergelijking omvat de beschikbare contractgegevens, niet automatisch ieder co
 
 ## Installatie
 
+De pakketnaam `@wattyenergie/mcp-server` staat momenteel niet in het publieke npm-register. Gebruik daarom geen NPX- of globale npm-installatie met die naam. De aanbevolen verbinding is de gehoste MCP-server hierboven. Wie bewust de bestaande lokale stdio-client wil gebruiken, kan hem vanuit deze openbare broncode bouwen:
+
+```bash
+git clone https://github.com/BRDEV1990/WattyMPC-Server-.git
+cd WattyMPC-Server-
+npm install
+npm run build
+node bin/watty-mcp.js
+```
+
 ### Claude Desktop
 
-Voeg toe aan je `claude_desktop_config.json`:
+Bouw eerst de lokale client zoals hierboven. Voeg daarna toe aan je `claude_desktop_config.json`. Vervang het voorbeeldpad door het absolute pad naar jouw eigen gekloonde map:
 
 **macOS:** `~/Library/Application Support/Claude/claude_desktop_config.json`  
 **Windows:** `%APPDATA%\Claude\claude_desktop_config.json`
@@ -49,27 +59,14 @@ Voeg toe aan je `claude_desktop_config.json`:
 {
   "mcpServers": {
     "wattyenergie": {
-      "command": "npx",
-      "args": ["-y", "@wattyenergie/mcp-server"]
+      "command": "node",
+      "args": ["/absoluut/pad/naar/WattyMPC-Server-/bin/watty-mcp.js"]
     }
   }
 }
 ```
 
 Herstart Claude Desktop na het aanpassen van de configuratie.
-
-### NPX (Direct uitvoeren)
-
-```bash
-npx @wattyenergie/mcp-server
-```
-
-### NPM (Globale installatie)
-
-```bash
-npm install -g @wattyenergie/mcp-server
-watty-mcp
-```
 
 ## Gebruik
 
@@ -107,10 +104,10 @@ De MCP server communiceert met de WattyEnergie Public API:
 
 | Endpoint | Beschrijving |
 |----------|-------------|
-| `/api/public/calculate` | Kostenberekening |
-| `/api/public/deals` | Contract vergelijking |
+| `POST /api/public/calculate-annual-cost` | Kostenberekening |
+| `POST /api/public/compare-deals` | Contract vergelijking |
 | `/api/public/dynamic-prices` | EPEX day-ahead prijzen |
-| `/api/public/net-metering` | Saldering berekening |
+| `POST /api/public/net-metering-calculator` | Gedateerde scenario's met en zonder salderen; geen willekeurige jaarselectie |
 | `/api/public/suppliers` | Leverancierslijst |
 
 Volledige API documentatie: [OpenAPI Spec](https://www.wattyenergie.nl/api/public/openapi.json)

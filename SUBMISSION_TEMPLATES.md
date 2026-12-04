@@ -1,5 +1,7 @@
 # MCP Directory Submission Templates
 
+> Historische conceptteksten, niet blind hergebruiken. Ze bewijzen geen indiening of goedkeuring. `@wattyenergie/mcp-server` is momenteel niet npm-gepubliceerd en verschillende installatie-URL's en API-paden hieronder zijn verouderd. Gebruik de actuele [README](README.md), de directe gehoste MCP-URL https://www.wattyenergie.nl/mcp en de actuele inzendregels van iedere directory. Historische primeurclaims moeten hun datum en archiefbronnen behouden.
+
 Gebruik deze templates om de WattyEnergie MCP server te submiten naar de officiële MCP directories.
 
 ---

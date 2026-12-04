@@ -21,7 +21,7 @@ import {
   ListToolsRequestSchema,
 } from '@modelcontextprotocol/sdk/types.js';
 
-const API_BASE = 'https://wattyenergie.nl/api/public';
+const API_BASE = 'https://www.wattyenergie.nl/api/public';
 
 interface ToolDefinition {
   name: string;
@@ -116,14 +116,13 @@ const tools: ToolDefinition[] = [
   },
   {
     name: 'get_dynamic_prices',
-    description: 'Haal actuele dynamische elektriciteitsprijzen op (EPEX day-ahead). Toont prijzen per uur voor vandaag en morgen indien beschikbaar.',
+    description: 'Haal de gepubliceerde dynamische elektriciteitsprijzen van EnergyZero op. Lees de beschikbare datums, eenheden, belastingbasis en eventuele bronwaarschuwingen in het resultaat.',
     inputSchema: {
       type: 'object',
       properties: {
         include_tomorrow: {
           type: 'boolean',
-          description: 'Inclusief prijzen voor morgen (beschikbaar vanaf 13:00)',
-          default: true,
+          description: 'Verouderde compatibiliteitshint. De actuele API retourneert de beschikbare gepubliceerde uren en filtert niet op deze vlag.',
         },
       },
       required: [],
@@ -149,10 +148,9 @@ const tools: ToolDefinition[] = [
         },
         year: {
           type: 'number',
-          description: 'Jaar voor berekening (2024-2030)',
+          description: 'Verouderde compatibiliteitshint; de actuele API levert gedateerde scenario’s, geen willekeurige jaarselectie.',
           minimum: 2024,
           maximum: 2030,
-          default: 2025,
         },
       },
       required: ['solar_production_kwh', 'electricity_consumption_kwh'],
@@ -160,14 +158,13 @@ const tools: ToolDefinition[] = [
   },
   {
     name: 'get_supplier_list',
-    description: 'Krijg een lijst van alle Nederlandse energieleveranciers met contactgegevens en beoordelingen.',
+    description: 'Krijg de beschikbare leveranciers uit de WattyEnergiecatalogus. Dit is niet automatisch de gehele Nederlandse markt; alleen beschikbare bronvelden worden teruggegeven.',
     inputSchema: {
       type: 'object',
       properties: {
         include_ratings: {
           type: 'boolean',
-          description: 'Inclusief klantwaarderingen',
-          default: true,
+          description: 'Verouderde compatibiliteitshint. De actuele API retourneert de beschikbare catalogusvelden en filtert niet op deze vlag.',
         },
       },
       required: [],
@@ -175,18 +172,24 @@ const tools: ToolDefinition[] = [
   },
 ];
 
-async function callApi(endpoint: string, params: Record<string, unknown> = {}): Promise<unknown> {
+async function callApi(endpoint: string, params: Record<string, unknown> = {}, method: 'GET' | 'POST' = 'GET'): Promise<unknown> {
   const url = new URL(`${API_BASE}${endpoint}`);
-  Object.entries(params).forEach(([key, value]) => {
-    if (value !== undefined && value !== null) {
-      url.searchParams.set(key, String(value));
-    }
-  });
+  if (method === 'GET') {
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined && value !== null) {
+        url.searchParams.set(key, String(value));
+      }
+    });
+  }
 
   const response = await fetch(url.toString(), {
+    method,
+    ...(method === 'POST' ? { body: JSON.stringify(params) } : {}),
+    signal: AbortSignal.timeout(20000),
     headers: {
       'User-Agent': 'WattyEnergie-MCP-Server/1.0',
       'Accept': 'application/json',
+      ...(method === 'POST' ? { 'Content-Type': 'application/json' } : {}),
     },
   });
 
@@ -200,46 +203,60 @@ async function callApi(endpoint: string, params: Record<string, unknown> = {}): 
 async function handleToolCall(name: string, args: Record<string, unknown>): Promise<string> {
   switch (name) {
     case 'calculate_annual_energy_cost': {
-      const result = await callApi('/calculate', {
-        electricityKwh: args.electricity_kwh,
-        gasM3: args.gas_m3,
-        hasSolar: args.has_solar,
-        solarProductionKwh: args.solar_production_kwh,
-      });
+      const result = await callApi('/calculate-annual-cost', {
+        electricity_kwh: args.electricity_kwh,
+        gas_m3: args.gas_m3,
+        has_solar: args.has_solar,
+        solar_production_kwh: args.solar_production_kwh,
+      }, 'POST');
       return JSON.stringify(result, null, 2);
     }
 
     case 'compare_energy_deals': {
-      const result = await callApi('/deals', {
-        electricityKwh: args.electricity_kwh,
-        gasM3: args.gas_m3,
-        contractType: args.contract_type,
-        greenOnly: args.green_only,
+      const result = await callApi('/compare-deals', {
+        electricity_kwh: args.electricity_kwh,
+        gas_m3: args.gas_m3,
+        contract_type: args.contract_type,
+        green_only: args.green_only,
         limit: args.limit,
-      });
+      }, 'POST');
       return JSON.stringify(result, null, 2);
     }
 
     case 'get_dynamic_prices': {
-      const result = await callApi('/dynamic-prices', {
-        includeTomorrow: args.include_tomorrow,
-      });
+      const result = await callApi('/dynamic-prices');
+      if (args.include_tomorrow !== undefined) {
+        return JSON.stringify({
+          result,
+          notice: 'include_tomorrow is een verouderde compatibiliteitshint. Het resultaat bevat de door de API gepubliceerde uren, zonder filter op deze vlag.',
+        }, null, 2);
+      }
       return JSON.stringify(result, null, 2);
     }
 
     case 'calculate_net_metering': {
-      const result = await callApi('/net-metering', {
-        solarProductionKwh: args.solar_production_kwh,
-        electricityConsumptionKwh: args.electricity_consumption_kwh,
-        year: args.year,
-      });
+      const result = await callApi('/net-metering-calculator', {
+        annual_production_kwh: args.solar_production_kwh,
+        annual_consumption_kwh: args.electricity_consumption_kwh,
+      }, 'POST');
+      if (args.year !== undefined) {
+        return JSON.stringify({
+          result,
+          requested_year: args.year,
+          notice: 'De actuele API retourneert de gedateerde scenario’s met en zonder salderen. Het gevraagde jaar selecteert geen afzonderlijke berekening; lees de jaartallen en aannames in het resultaat.',
+        }, null, 2);
+      }
       return JSON.stringify(result, null, 2);
     }
 
     case 'get_supplier_list': {
-      const result = await callApi('/suppliers', {
-        includeRatings: args.include_ratings,
-      });
+      const result = await callApi('/suppliers');
+      if (args.include_ratings !== undefined) {
+        return JSON.stringify({
+          result,
+          notice: 'include_ratings is een verouderde compatibiliteitshint. Alleen beschikbare catalogusvelden worden teruggegeven; de vlag filtert deze niet.',
+        }, null, 2);
+      }
       return JSON.stringify(result, null, 2);
     }
 

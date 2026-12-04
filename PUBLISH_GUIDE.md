@@ -1,5 +1,7 @@
 # WattyEnergie MCP Server - Complete Publicatie Handleiding
 
+> Historisch stappenplan, geen bewijs van uitgevoerde publicaties of goedkeuringen. De pakketnaam `@wattyenergie/mcp-server` is momenteel niet beschikbaar in het publieke npm-register. Sommige directoryroutes en API-paden hieronder zijn verouderd. Gebruik de actuele [README](README.md), de gehoste MCP-server op https://www.wattyenergie.nl/mcp en de openbare integratiedocumentatie op https://github.com/BRDEV1990/wattyenergie-mcp . De gedateerde historische MCP-onderbouwing staat afzonderlijk in de README.
+
 ## Overzicht
 
 Dit stappenplan helpt je om de WattyEnergie MCP server te publiceren zodat Claude en andere AI assistenten hem kunnen ontdekken en gebruiken.

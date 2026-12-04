@@ -7,14 +7,16 @@
  * or other MCP-compatible clients.
  * 
  * Usage:
- *   npx @wattyenergie/mcp-server
+ *   npm install
+ *   npm run build
+ *   node bin/watty-mcp.js
  *   
  * Or add to claude_desktop_config.json:
  *   {
  *     "mcpServers": {
  *       "wattyenergie": {
- *         "command": "npx",
- *         "args": ["-y", "@wattyenergie/mcp-server"]
+ *         "command": "node",
+ *         "args": ["/absolute/path/to/WattyMPC-Server-/bin/watty-mcp.js"]
  *       }
  *     }
  *   }
@@ -30,7 +32,7 @@ const distPath = join(__dirname, '..', 'dist', 'index.js');
 
 if (!existsSync(distPath)) {
   console.error('[WattyEnergie MCP] Error: dist/index.js not found.');
-  console.error('[WattyEnergie MCP] Run "npm run build" first or install from npm.');
+  console.error('[WattyEnergie MCP] Run "npm install" and "npm run build" in the source checkout first.');
   process.exit(1);
 }
 

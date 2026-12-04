@@ -20,13 +20,13 @@
     "solar",
     "zonnepanelen"
   ],
-  "homepage": "https://wattyenergie.nl",
+  "homepage": "https://www.wattyenergie.nl/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/wattyenergie/mcp-server.git"
+    "url": "git+https://github.com/BRDEV1990/WattyMPC-Server-.git"
   },
   "bugs": {
-    "url": "https://github.com/wattyenergie/mcp-server/issues"
+    "url": "https://github.com/BRDEV1990/WattyMPC-Server-/issues"
   },
   "license": "MIT",
   "author": {
