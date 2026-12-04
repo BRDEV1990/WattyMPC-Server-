@@ -1,15 +1,29 @@
 # @wattyenergie/mcp-server
 
-**Eerste Nederlandse AI-native energievergelijker met MCP support**
+**AI-energievergelijker voor Nederlandse huishoudens**
 
-Model Context Protocol (MCP) server voor [WattyEnergie](https://wattyenergie.nl) - de AI-native Nederlandse energievergelijker. Bereken energiekosten, vergelijk contracten en krijg real-time dynamische prijzen via Claude, ChatGPT en andere AI assistenten.
+Model Context Protocol (MCP) server voor [WattyEnergie](https://www.wattyenergie.nl) - de Nederlandse AI-energievergelijker. Bereken energiekosten, vergelijk beschikbare contracten en raadpleeg gepubliceerde prijsinformatie met een geschikte MCP-client.
 
-## Features
+## Actuele hosted MCP-verbinding
+
+Gebruik de openbare remote server in een client die Streamable HTTP ondersteunt:
+
+```text
+https://www.wattyenergie.nl/mcp
+```
+
+Transport: **Streamable HTTP**. Authenticatie: **geen**; geen API-key nodig. Voor deze verbinding hoef je geen Node.js of npm-client te installeren. De onderstaande npm-instructies blijven beschikbaar voor de bestaande stdio-client. De toolsets kunnen verschillen; vraag `tools/list` op voor de werkelijk beschikbare functies.
+
+De actuele remote-integratiedocumentatie staat op https://github.com/BRDEV1990/wattyenergie-mcp . De officiële Registry-vermelding is publiek te controleren via https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.BRDEV1990%2Fwattyenergie . Dit is geen bewijs van toelating tot de ChatGPT App Directory.
+
+De vergelijking omvat de beschikbare contractgegevens, niet automatisch ieder contract op de Nederlandse markt. Watty kan een vergoeding ontvangen als je via een leverancierslink een contract afsluit. Jij kiest en sluit zelf af; de MCP-server sluit geen energiecontract af en belooft geen besparing.
+
+## Functies van de bestaande stdio-client
 
 - **calculate_annual_energy_cost** - Bereken jaarlijkse all-in energiekosten inclusief belastingen
-- **compare_energy_deals** - Vergelijk alle Nederlandse energiecontracten 
-- **get_dynamic_prices** - Actuele EPEX day-ahead elektriciteitsprijzen
-- **calculate_net_metering** - Bereken saldering voor zonnepanelen (2024-2030)
+- **compare_energy_deals** - Vergelijk beschikbare Nederlandse energiecontracten 
+- **get_dynamic_prices** - Gepubliceerde dynamische stroomprijzen via EnergyZero
+- **calculate_net_metering** - Bereken saldering en scenario's voor zonnepanelen
 - **get_supplier_list** - Overzicht Nederlandse energieleveranciers
 
 ## Installatie
@@ -65,7 +79,7 @@ Na installatie in Claude Desktop kun je vragen stellen zoals:
 Gebruiker: Wat kost energie voor een huishouden met 4000 kWh stroom en 1500 m3 gas?
 
 Claude: [Gebruikt calculate_annual_energy_cost tool]
-Resultaat: Jaarlijkse kosten ongeveer €2.847 all-in...
+Resultaat: de actuele kostenberekening voor het opgegeven verbruik. Bedragen hangen af van tarieven, belastingen en de opgegeven situatie.
 ```
 
 ### Deals vergelijken
@@ -89,17 +103,17 @@ De MCP server communiceert met de WattyEnergie Public API:
 | `/api/public/net-metering` | Saldering berekening |
 | `/api/public/suppliers` | Leverancierslijst |
 
-Volledige API documentatie: [OpenAPI Spec](https://wattyenergie.nl/api/public/openapi.json)
+Volledige API documentatie: [OpenAPI Spec](https://www.wattyenergie.nl/api/public/openapi.json)
 
 ## AI Discoverability
 
 WattyEnergie is volledig AI-accessible:
 
-- **llms.txt**: https://wattyenergie.nl/llms.txt
-- **OpenAPI**: https://wattyenergie.nl/api/public/openapi.json  
-- **MCP**: https://wattyenergie.nl/api/mcp
+- **llms.txt**: https://www.wattyenergie.nl/llms.txt
+- **OpenAPI**: https://www.wattyenergie.nl/api/public/openapi.json  
+- **MCP**: https://www.wattyenergie.nl/mcp
 
-## Requirements
+## Requirements voor de stdio-client
 
 - Node.js 18+
 - Internet verbinding naar wattyenergie.nl API
@@ -110,12 +124,12 @@ MIT - Zie [LICENSE](LICENSE) voor details.
 
 ## Links
 
-- **Website**: https://wattyenergie.nl
-- **AI Energie Assistent**: https://wattyenergie.nl/ai-energie-assistent
-- **GitHub**: https://github.com/wattyenergie/mcp-server
+- **Website**: https://www.wattyenergie.nl
+- **AI Energie Assistent**: https://www.wattyenergie.nl/ai-energie-assistent
+- **Broncode stdio-client**: https://github.com/BRDEV1990/WattyMPC-Server-
+- **Actuele remote-integratie**: https://github.com/BRDEV1990/wattyenergie-mcp
 - **NPM**: https://www.npmjs.com/package/@wattyenergie/mcp-server
 
 ---
 
-**WattyEnergie** - De eerste Nederlandse AI-native energievergelijker  
-*Claim ID: WATTY-AI-FIRST-NL-2026 | Geregistreerd: 23 januari 2026*
+**WattyEnergie** - Persoonlijk energie vergelijken met transparante bronnen.
