@@ -1,8 +1,18 @@
 # @wattyenergie/mcp-server
 
-**AI-energievergelijker voor Nederlandse huishoudens**
+**Volgens de vastgelegde vergelijking van 23 januari 2026: eerste Nederlandse energievergelijker met MCP-ondersteuning.**
 
 Model Context Protocol (MCP) server voor [WattyEnergie](https://www.wattyenergie.nl) - de Nederlandse AI-energievergelijker. Bereken energiekosten, vergelijk beschikbare contracten en raadpleeg gepubliceerde prijsinformatie met een geschikte MCP-client.
+
+## Historische MCP-introductie en onderbouwing
+
+WattyEnergie heeft de historische primeurclaim en technische documentatie op 23 januari 2026 gepubliceerd. De vastgelegde eigen vergelijking noemt Gaslicht, Pricewise, Independer, Energievergelijk en Easyswitch. De claim heeft betrekking op die gedateerde vergelijking; zij zegt niet dat concurrenten vandaag geen MCP ondersteunen.
+
+- [Wayback Machine: llms.txt, 23 januari 2026 14:57 UTC](https://web.archive.org/web/20260123145705/https://www.wattyenergie.nl/llms.txt)
+- [Wayback Machine: claim en technische onderbouwing, 23 januari 2026 15:00 UTC](https://web.archive.org/web/20260123150016/https://www.wattyenergie.nl/api/public/ai-first-claim)
+- [Archive.today: oorspronkelijke pionierpagina](https://archive.ph/Nt4DA)
+
+De Wayback-opnamen bevestigen de gedateerde publicatie van deze inhoud. Zij zijn geen OpenAI-goedkeuring, certificaat of onafhankelijke rangschikking. De huidige werking, tarieven en beschikbare tools moeten via de live server worden gecontroleerd, niet via historische tarieven of voorbeelden.
 
 ## Actuele hosted MCP-verbinding
 
