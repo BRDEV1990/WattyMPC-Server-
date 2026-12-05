@@ -1,6 +1,6 @@
 {
-  "name": "@wattyenergie/mcp-server",
-  "version": "1.0.0",
+  "name": "wattyenergie-mcp-server",
+  "version": "1.0.1",
   "description": "Model Context Protocol (MCP) server voor WattyEnergie - Nederlandse AI-native energievergelijker. Bereken energiekosten, vergelijk contracten en krijg dynamische prijzen via Claude, ChatGPT en andere AI assistenten.",
   "keywords": [
     "mcp",
@@ -20,7 +20,7 @@
     "solar",
     "zonnepanelen"
   ],
-  "homepage": "https://www.wattyenergie.nl/",
+  "homepage": "https://www.wattyenergie.nl/ai-energie-assistent/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/BRDEV1990/WattyMPC-Server-.git"
@@ -31,7 +31,7 @@
   "license": "MIT",
   "author": {
     "name": "WattyEnergie",
-    "url": "https://wattyenergie.nl"
+    "url": "https://www.wattyenergie.nl"
   },
   "type": "module",
   "main": "dist/index.js",
@@ -52,7 +52,7 @@
     "start": "node bin/watty-mcp.js"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.0.0"
+    "@modelcontextprotocol/sdk": "^1.32.2"
   },
   "devDependencies": {
     "typescript": "^5.0.0",

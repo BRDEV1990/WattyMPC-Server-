@@ -14,8 +14,11 @@
  * - get_supplier_list: Get list of Dutch energy suppliers
  */
 
+// @ts-ignore - MCP SDK imports
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
+// @ts-ignore - MCP SDK imports  
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+// @ts-ignore - MCP SDK imports
 import {
   CallToolRequestSchema,
   ListToolsRequestSchema,
@@ -76,7 +79,7 @@ const tools: ToolDefinition[] = [
   },
   {
     name: 'compare_energy_deals',
-    description: 'Vergelijk alle beschikbare Nederlandse energiecontracten en vind de beste deals gesorteerd op jaarkosten. Ondersteunt filtering op contracttype (vast/dynamisch) en groene stroom. Elke deal bevat een signup_url waarmee gebruikers direct kunnen overstappen.',
+    description: 'Vergelijk de beschikbare contracten in de WattyEnergiecatalogus op jaarkosten. Ondersteunt contracttype en groene stroom. Retourneert de bron, aannames en beschikbare verwijzingslinks; dit is niet automatisch de hele Nederlandse markt.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -95,7 +98,7 @@ const tools: ToolDefinition[] = [
         contract_type: {
           type: 'string',
           description: 'Filter op contracttype',
-          enum: ['all', 'fixed', 'dynamic'],
+          enum: ['all', 'any', 'fixed', 'variable', 'dynamic'],
           default: 'all',
         },
         green_only: {
@@ -116,13 +119,13 @@ const tools: ToolDefinition[] = [
   },
   {
     name: 'get_dynamic_prices',
-    description: 'Haal de gepubliceerde dynamische elektriciteitsprijzen van EnergyZero op. Lees de beschikbare datums, eenheden, belastingbasis en eventuele bronwaarschuwingen in het resultaat.',
+    description: 'Haal gepubliceerde dynamische elektriciteitsprijzen van EnergyZero op. Lees beschikbare datums, eenheden, belastingbasis en bronwaarschuwingen in het resultaat.',
     inputSchema: {
       type: 'object',
       properties: {
         include_tomorrow: {
           type: 'boolean',
-          description: 'Verouderde compatibiliteitshint. De actuele API retourneert de beschikbare gepubliceerde uren en filtert niet op deze vlag.',
+          description: 'Verouderde compatibiliteitshint. Het resultaat bevat de beschikbare gepubliceerde uren; deze vlag filtert die niet.',
         },
       },
       required: [],
@@ -130,7 +133,7 @@ const tools: ToolDefinition[] = [
   },
   {
     name: 'calculate_net_metering',
-    description: 'Bereken de impact van saldering voor zonnepanelen onder huidige en toekomstige regelgeving (afbouw naar 2027).',
+    description: 'Bereken zonnepanelenimpact met salderen tot en met 2026 en zonder salderen vanaf 1 januari 2027. Er is geen geleidelijke afbouw.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -148,7 +151,7 @@ const tools: ToolDefinition[] = [
         },
         year: {
           type: 'number',
-          description: 'Verouderde compatibiliteitshint; de actuele API levert gedateerde scenario’s, geen willekeurige jaarselectie.',
+          description: 'Verouderde compatibiliteitshint. Het resultaat bevat gedateerde scenario’s; deze vlag selecteert geen afzonderlijk jaar.',
           minimum: 2024,
           maximum: 2030,
         },
@@ -158,13 +161,13 @@ const tools: ToolDefinition[] = [
   },
   {
     name: 'get_supplier_list',
-    description: 'Krijg de beschikbare leveranciers uit de WattyEnergiecatalogus. Dit is niet automatisch de gehele Nederlandse markt; alleen beschikbare bronvelden worden teruggegeven.',
+    description: 'Krijg beschikbare leveranciers uit de WattyEnergiecatalogus, niet automatisch de volledige Nederlandse markt. Alleen beschikbare bronvelden worden teruggegeven.',
     inputSchema: {
       type: 'object',
       properties: {
         include_ratings: {
           type: 'boolean',
-          description: 'Verouderde compatibiliteitshint. De actuele API retourneert de beschikbare catalogusvelden en filtert niet op deze vlag.',
+          description: 'Verouderde compatibiliteitshint. Alleen beschikbare catalogusvelden worden teruggegeven; de vlag filtert die niet.',
         },
       },
       required: [],
@@ -176,9 +179,7 @@ async function callApi(endpoint: string, params: Record<string, unknown> = {}, m
   const url = new URL(`${API_BASE}${endpoint}`);
   if (method === 'GET') {
     Object.entries(params).forEach(([key, value]) => {
-      if (value !== undefined && value !== null) {
-        url.searchParams.set(key, String(value));
-      }
+      if (value !== undefined && value !== null) url.searchParams.set(key, String(value));
     });
   }
 
@@ -187,7 +188,7 @@ async function callApi(endpoint: string, params: Record<string, unknown> = {}, m
     ...(method === 'POST' ? { body: JSON.stringify(params) } : {}),
     signal: AbortSignal.timeout(20000),
     headers: {
-      'User-Agent': 'WattyEnergie-MCP-Server/1.0',
+      'User-Agent': 'WattyEnergie-MCP-Server/1.0.1',
       'Accept': 'application/json',
       ...(method === 'POST' ? { 'Content-Type': 'application/json' } : {}),
     },
@@ -200,7 +201,21 @@ async function callApi(endpoint: string, params: Record<string, unknown> = {}, m
   return response.json();
 }
 
-async function handleToolCall(name: string, args: Record<string, unknown>): Promise<string> {
+export async function handleToolCall(name: string, args: Record<string, unknown> = {}): Promise<string> {
+  const definition = tools.find(tool => tool.name === name);
+  if (!definition) throw new Error(`Unknown tool: ${name}`);
+  for (const key of definition.inputSchema.required) {
+    if (args[key] === undefined) throw new Error(`Missing required argument: ${key}`);
+  }
+  for (const [key, value] of Object.entries(args)) {
+    const field = definition.inputSchema.properties[key];
+    if (!field) throw new Error(`Unknown argument: ${key}`);
+    if (typeof value !== field.type) throw new Error(`Invalid type for ${key}`);
+    if (typeof value === 'number' && (!Number.isFinite(value)
+      || (field.minimum !== undefined && value < field.minimum)
+      || (field.maximum !== undefined && value > field.maximum))) throw new Error(`Invalid range for ${key}`);
+    if (field.enum && !field.enum.includes(String(value))) throw new Error(`Invalid value for ${key}`);
+  }
   switch (name) {
     case 'calculate_annual_energy_cost': {
       const result = await callApi('/calculate-annual-cost', {
@@ -216,7 +231,7 @@ async function handleToolCall(name: string, args: Record<string, unknown>): Prom
       const result = await callApi('/compare-deals', {
         electricity_kwh: args.electricity_kwh,
         gas_m3: args.gas_m3,
-        contract_type: args.contract_type,
+        contract_type: args.contract_type === 'all' ? 'any' : args.contract_type,
         green_only: args.green_only,
         limit: args.limit,
       }, 'POST');
@@ -225,12 +240,8 @@ async function handleToolCall(name: string, args: Record<string, unknown>): Prom
 
     case 'get_dynamic_prices': {
       const result = await callApi('/dynamic-prices');
-      if (args.include_tomorrow !== undefined) {
-        return JSON.stringify({
-          result,
-          notice: 'include_tomorrow is een verouderde compatibiliteitshint. Het resultaat bevat de door de API gepubliceerde uren, zonder filter op deze vlag.',
-        }, null, 2);
-      }
+      if (args.include_tomorrow !== undefined) return JSON.stringify({ result,
+        notice: 'include_tomorrow is een verouderde compatibiliteitshint; de API retourneert de gepubliceerde uren zonder deze vlag te gebruiken.' }, null, 2);
       return JSON.stringify(result, null, 2);
     }
 
@@ -239,24 +250,15 @@ async function handleToolCall(name: string, args: Record<string, unknown>): Prom
         annual_production_kwh: args.solar_production_kwh,
         annual_consumption_kwh: args.electricity_consumption_kwh,
       }, 'POST');
-      if (args.year !== undefined) {
-        return JSON.stringify({
-          result,
-          requested_year: args.year,
-          notice: 'De actuele API retourneert de gedateerde scenario’s met en zonder salderen. Het gevraagde jaar selecteert geen afzonderlijke berekening; lees de jaartallen en aannames in het resultaat.',
-        }, null, 2);
-      }
+      if (args.year !== undefined) return JSON.stringify({ result, requested_year: args.year,
+        notice: 'De API retourneert gedateerde scenario’s met en zonder salderen. Het gevraagde jaar selecteert geen afzonderlijke berekening.' }, null, 2);
       return JSON.stringify(result, null, 2);
     }
 
     case 'get_supplier_list': {
       const result = await callApi('/suppliers');
-      if (args.include_ratings !== undefined) {
-        return JSON.stringify({
-          result,
-          notice: 'include_ratings is een verouderde compatibiliteitshint. Alleen beschikbare catalogusvelden worden teruggegeven; de vlag filtert deze niet.',
-        }, null, 2);
-      }
+      if (args.include_ratings !== undefined) return JSON.stringify({ result,
+        notice: 'include_ratings is een verouderde compatibiliteitshint; alleen beschikbare catalogusvelden worden teruggegeven.' }, null, 2);
       return JSON.stringify(result, null, 2);
     }
 
@@ -269,7 +271,7 @@ export async function startServer(): Promise<void> {
   const server = new Server(
     {
       name: 'wattyenergie-mcp-server',
-      version: '1.0.0',
+      version: '1.0.1',
     },
     {
       capabilities: {
@@ -283,14 +285,16 @@ export async function startServer(): Promise<void> {
       name: tool.name,
       description: tool.description,
       inputSchema: tool.inputSchema,
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     })),
   }));
 
-  server.setRequestHandler(CallToolRequestSchema, async (request) => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  server.setRequestHandler(CallToolRequestSchema, async (request: any) => {
     const { name, arguments: args } = request.params;
 
     try {
-      const result = await handleToolCall(name, args as Record<string, unknown>);
+      const result = await handleToolCall(name, (args ?? {}) as Record<string, unknown>);
       return {
         content: [
           {
